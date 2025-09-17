@@ -1,6 +1,10 @@
 cmake_minimum_required(VERSION 3.8)
 project(zlac_ros2)
 
+if(NOT CMAKE_CXX_STANDARD)
+  set(CMAKE_CXX_STANDARD 14)
+endif()
+
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
@@ -8,7 +12,9 @@ endif()
 # find dependencies
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(geometry_msgs REQUIRED)
 find_package(serial REQUIRED)
+find_package(forky_interfaces REQUIRED)
 
 
 if(BUILD_TESTING)
@@ -38,16 +44,19 @@ if(BUILD_TESTING)
 endif()
 
 
-include_directories(include)
-
-
-add_executable(zlac8015_example src/zlac8015_example.cpp src/zlac8015.cpp)
-ament_target_dependencies(zlac8015_example serial rclcpp)
-
+include_directories(
+  include
+)
 
 add_library(zlac8015 src/zlac8015.cpp) 
-ament_export_targets(zlac8015 HAS_LIBRARY_TARGET)
 ament_target_dependencies(zlac8015 serial rclcpp)
+add_executable(zlac8015_example src/zlac8015_example.cpp src/zlac8015.cpp)
+ament_target_dependencies(zlac8015_example serial rclcpp geometry_msgs)
+add_executable(motordriver_excuetable src/motordriver_module.cpp src/zlac8015.cpp)
+ament_target_dependencies(motordriver_excuetable serial rclcpp geometry_msgs forky_interfaces)
+
+ament_export_targets(zlac8015 HAS_LIBRARY_TARGET)
+
 
 install(
   DIRECTORY include/zlac_ros2
@@ -57,6 +66,7 @@ install(
 # install the executable in the lib folder to make it detectable through setup.bash
 install(TARGETS 
   zlac8015_example
+  motordriver_excuetable
   DESTINATION lib/${PROJECT_NAME}/
 )
 

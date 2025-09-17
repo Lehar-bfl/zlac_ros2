@@ -5,10 +5,10 @@
 int main()
 {
     ZLAC motorL;
-    motorL.begin("/dev/zlac", 115200, 0x01);
+    motorL.begin("/dev/ttyACM0", 115200, 0x01);
 
     ZLAC motorR;
-    motorR.begin("/dev/zlac", 115200, 0x02);
+    motorR.begin("/dev/ttyACM1", 115200, 0x02);
 
     motorR.set_vel_mode();
     motorR.enable();
@@ -36,10 +36,12 @@ int main()
 
     // motorL.set_rpm(100);
     // for (int i = 0; i < 100; i++)
-    motorL.disable();
+    // motorL.disable();
     while (1)
     {
-        // motorL.set_rpm(i);
+        motorL.set_rpm(10);
+        motorR.set_rpm(10);
+
         // motorR.set_rpm(i * FLIP);
         if (!motorL.read_motor())
         {
@@ -47,6 +49,14 @@ int main()
             printf("read rpm L: %f \n", motorL.get_rpm());
             printf("read torque L: %f \n", motorL.get_torque());
             printf("read error L: %d \n", motorL.get_error());
+        }
+
+        if (!motorR.read_motor())
+        {
+            printf("read pos R: %d \n", motorR.get_position());
+            printf("read rpm R: %f \n", motorR.get_rpm());
+            printf("read torque R: %f \n", motorR.get_torque());
+            printf("read error R: %d \n", motorR.get_error());
         }
 
         // printf("i: %d read rpm L: %f \n", i, motorL.get_rpm());
